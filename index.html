@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Arithmantic Calculator — Hogwarts Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold:        #c9922a;
+    --gold-light:  #e8c46a;
+    --gold-pale:   #f5e6b0;
+    --parchment:   #f2e8d0;
+    --parchment-dark: #e0cfa8;
+    --ink:         #1a120a;
+    --burgundy:    #6b1a2a;
+    --burgundy-mid:#8b2233;
+    --emerald:     #0e4429;
+    --emerald-mid: #155c38;
+    --midnight:    #0c1445;
+    --stone:       #3a3028;
+    --stone-light: #5a4a3a;
+    --glow-gold:   rgba(201, 146, 42, 0.5);
+    --glow-ember:  rgba(180, 80, 20, 0.35);
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--midnight);
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: 'Cinzel', serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem 1.5rem;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(107,26,42,0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 80%, rgba(14,68,41,0.3) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 50%, rgba(12,20,69,0.9) 0%, #060a1e 100%);
+    position: relative;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 40% 10%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 30%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 55%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 20%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 70%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 85%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 60% 75%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 65%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 50%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 88%, rgba(255,255,255,0.5) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating sparkles */
+  body::after {
+    content: '✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦';
+    position: fixed;
+    top: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--gold);
+    opacity: 0.3;
+    letter-spacing: 18px;
+    pointer-events: none;
+    animation: drift 8s ease-in-out infinite alternate;
+    z-index: 0;
+  }
+
+  @keyframes drift {
+    from { opacity: 0.2; letter-spacing: 16px; }
+    to   { opacity: 0.45; letter-spacing: 22px; }
+  }
+
+  /* ─── CALCULATOR WRAPPER ─── */
+  .calc-wrapper {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* ─── CREST / BANNER ─── */
+  .crest {
+    text-align: center;
+    margin-bottom: -6px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .crest-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(13px, 2.5vw, 17px);
+    font-weight: 700;
+    color: var(--gold-light);
+    letter-spacing: 0.18em;
+    text-shadow:
+      0 0 18px var(--glow-gold),
+      0 0 40px rgba(201,146,42,0.3);
+    animation: flicker 4s ease-in-out infinite;
+  }
+
+  .crest-sub {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--gold);
+    opacity: 0.7;
+    letter-spacing: 0.25em;
+    margin-top: 2px;
+  }
+
+  @keyframes flicker {
+    0%, 92%, 96%, 100% { opacity: 1; }
+    94% { opacity: 0.82; }
+    95% { opacity: 0.95; }
+  }
+
+  /* ─── CALCULATOR BODY ─── */
+  .calculator {
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(201,146,42,0.08) 0%, transparent 60%),
+      linear-gradient(175deg, #2a1e14 0%, #1a120a 40%, #0e0a06 100%);
+    border: 1px solid rgba(201,146,42,0.3);
+    border-radius: 18px;
+    padding: 28px 24px 24px;
+    width: clamp(300px, 88vw, 380px);
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(201,146,42,0.15),
+      0 0 30px rgba(201,146,42,0.12),
+      0 0 80px rgba(107,26,42,0.2),
+      inset 0 1px 0 rgba(201,146,42,0.2),
+      inset 0 -1px 0 rgba(0,0,0,0.5),
+      0 30px 80px rgba(0,0,0,0.7);
+  }
+
+  /* Corner rune ornaments */
+  .calculator::before,
+  .calculator::after {
+    content: '';
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-color: rgba(201,146,42,0.4);
+    border-style: solid;
+  }
+  .calculator::before {
+    top: 10px; left: 10px;
+    border-width: 2px 0 0 2px;
+    border-radius: 4px 0 0 0;
+  }
+  .calculator::after {
+    bottom: 10px; right: 10px;
+    border-width: 0 2px 2px 0;
+    border-radius: 0 0 4px 0;
+  }
+
+  /* Inner corner ornaments via pseudo-elements on a child */
+  .calc-inner-corners::before,
+  .calc-inner-corners::after {
+    content: '';
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    border-color: rgba(201,146,42,0.4);
+    border-style: solid;
+  }
+  .calc-inner-corners::before {
+    top: 10px; right: 10px;
+    border-width: 2px 2px 0 0;
+    border-radius: 0 4px 0 0;
+  }
+  .calc-inner-corners::after {
+    bottom: 10px; left: 10px;
+    border-width: 0 0 2px 2px;
+    border-radius: 0 0 0 4px;
+  }
+  .calc-inner-corners {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  /* ─── DISPLAY ─── */
+  .display-shell {
+    background: linear-gradient(160deg, #0a1a10 0%, #050f08 100%);
+    border: 1px solid rgba(14,68,41,0.8);
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 20px;
+    box-shadow:
+      inset 0 2px 12px rgba(0,0,0,0.8),
+      inset 0 0 0 1px rgba(14,68,41,0.3),
+      0 0 15px rgba(14,68,41,0.2);
+    position: relative;
+  }
+
+  .display-shell::before {
+    content: 'ARITHMANCY ENGINE';
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Cinzel', serif;
+    font-size: 7px;
+    letter-spacing: 0.3em;
+    color: var(--emerald-mid);
+    background: #0a1a10;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+
+  .display {
+    background: transparent;
+    border-radius: 8px;
+    padding: 14px 16px 10px;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Scanline effect on display */
+  .display::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(14,68,41,0.03) 3px,
+      rgba(14,68,41,0.03) 4px
+    );
+    pointer-events: none;
+  }
+
+  .expression {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: rgba(21,92,56,0.9);
+    letter-spacing: 0.1em;
+    min-height: 20px;
+    text-align: right;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+  }
+
+  .main-display {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(28px, 8vw, 38px);
+    font-weight: 400;
+    color: #7aff9c;
+    text-align: right;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow:
+      0 0 8px rgba(100,255,140,0.7),
+      0 0 20px rgba(50,200,90,0.4),
+      0 0 40px rgba(20,150,60,0.2);
+    transition: all 0.15s ease;
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+  }
+
+  .main-display.result-flash {
+    animation: resultBurst 0.5s ease-out;
+  }
+
+  @keyframes resultBurst {
+    0%   { color: #ffffff; text-shadow: 0 0 30px #fff, 0 0 60px #c9922a, 0 0 100px rgba(201,146,42,0.5); transform: scale(1.04); }
+    40%  { color: #ffe890; text-shadow: 0 0 20px #c9922a, 0 0 50px rgba(201,146,42,0.6); transform: scale(1.02); }
+    100% { color: #7aff9c; text-shadow: 0 0 8px rgba(100,255,140,0.7); transform: scale(1); }
+  }
+
+  .main-display.error {
+    color: #ff6b6b;
+    text-shadow: 0 0 10px rgba(255,80,80,0.7), 0 0 25px rgba(200,40,40,0.4);
+    font-size: 18px;
+  }
+
+  /* ─── RUNE DIVIDER ─── */
+  .rune-divider {
+    text-align: center;
+    font-size: 11px;
+    color: var(--gold);
+    opacity: 0.45;
+    letter-spacing: 10px;
+    margin: 0 0 14px;
+    user-select: none;
+  }
+
+  /* ─── BUTTON GRID ─── */
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(13px, 3.5vw, 16px);
+    font-weight: 400;
+    border: none;
+    border-radius: 10px;
+    padding: 0;
+    height: 62px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.1s ease, box-shadow 0.2s ease;
+    outline: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:active {
+    transform: scale(0.94) translateY(1px);
+  }
+
+  /* Ripple container */
+  .btn-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    transition: background 0.15s ease;
+  }
+
+  /* Spark effect on hover */
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* NUMBER BUTTONS */
+  .btn-num {
+    background: linear-gradient(160deg, #2d2318 0%, #1e180f 100%);
+    border: 1px solid rgba(201,146,42,0.2);
+    color: var(--parchment);
+    box-shadow:
+      0 4px 0 rgba(0,0,0,0.4),
+      0 4px 12px rgba(0,0,0,0.3),
+      inset 0 1px 0 rgba(201,146,42,0.12);
+  }
+
+  .btn-num::before {
+    background: radial-gradient(circle at 50% 50%, rgba(201,146,42,0.15), transparent 70%);
+  }
+
+  .btn-num:hover { box-shadow: 0 4px 0 rgba(0,0,0,0.4), 0 0 16px var(--glow-gold), inset 0 1px 0 rgba(201,146,42,0.2); border-color: rgba(201,146,42,0.45); }
+  .btn-num:hover::before { opacity: 1; }
+
+  /* OPERATOR BUTTONS */
+  .btn-op {
+    background: linear-gradient(160deg, #3d1a0f 0%, #2a1008 100%);
+    border: 1px solid rgba(201,100,42,0.35);
+    color: var(--gold-light);
+    box-shadow:
+      0 4px 0 rgba(0,0,0,0.5),
+      0 4px 16px rgba(0,0,0,0.3),
+      inset 0 1px 0 rgba(201,146,42,0.15);
+    text-shadow: 0 0 10px rgba(232,196,106,0.4);
+  }
+
+  .btn-op::before {
+    background: radial-gradient(circle at 50% 50%, rgba(201,100,42,0.2), transparent 70%);
+  }
+
+  .btn-op:hover { box-shadow: 0 4px 0 rgba(0,0,0,0.5), 0 0 22px var(--glow-ember), 0 0 8px rgba(201,146,42,0.3), inset 0 1px 0 rgba(201,146,42,0.25); border-color: rgba(232,196,106,0.6); }
+  .btn-op:hover::before { opacity: 1; }
+
+  /* CLEAR BUTTON */
+  .btn-clear {
+    background: linear-gradient(160deg, #3d0f16 0%, #280a10 100%);
+    border: 1px solid rgba(139,34,51,0.5);
+    color: #e8a0a8;
+    box-shadow:
+      0 4px 0 rgba(0,0,0,0.5),
+      0 4px 12px rgba(0,0,0,0.3),
+      inset 0 1px 0 rgba(139,34,51,0.2);
+  }
+
+  .btn-clear::before {
+    background: radial-gradient(circle at 50% 50%, rgba(139,34,51,0.25), transparent 70%);
+  }
+
+  .btn-clear:hover { box-shadow: 0 4px 0 rgba(0,0,0,0.5), 0 0 20px rgba(139,34,51,0.5), 0 0 8px rgba(200,80,100,0.2), inset 0 1px 0 rgba(139,34,51,0.3); border-color: rgba(200,80,100,0.6); }
+  .btn-clear:hover::before { opacity: 1; }
+
+  /* EQUALS BUTTON */
+  .btn-eq {
+    background: linear-gradient(160deg, #0d3d22 0%, #071f12 100%);
+    border: 1px solid rgba(21,92,56,0.7);
+    color: #7aff9c;
+    box-shadow:
+      0 4px 0 rgba(0,0,0,0.5),
+      0 4px 18px rgba(0,0,0,0.3),
+      inset 0 1px 0 rgba(100,255,140,0.1),
+      0 0 8px rgba(14,68,41,0.3);
+    text-shadow: 0 0 12px rgba(100,255,140,0.5);
+    grid-column: span 2;
+    font-size: clamp(18px, 4vw, 22px);
+  }
+
+  .btn-eq::before {
+    background: radial-gradient(circle at 50% 50%, rgba(21,92,56,0.3), transparent 70%);
+  }
+
+  .btn-eq:hover {
+    box-shadow: 0 4px 0 rgba(0,0,0,0.5), 0 0 30px rgba(14,68,41,0.7), 0 0 15px rgba(100,255,140,0.2), inset 0 1px 0 rgba(100,255,140,0.2);
+    border-color: rgba(100,255,140,0.5);
+  }
+  .btn-eq:hover::before { opacity: 1; }
+
+  /* Ripple animation */
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    width: 8px;
+    height: 8px;
+    background: rgba(201,146,42,0.5);
+    transform: scale(0);
+    animation: rippleAnim 0.45s ease-out forwards;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .btn-eq .ripple { background: rgba(100,255,140,0.4); }
+  .btn-clear .ripple { background: rgba(200,80,100,0.45); }
+  .btn-op .ripple { background: rgba(232,196,106,0.5); }
+
+  @keyframes rippleAnim {
+    to { transform: scale(16); opacity: 0; }
+  }
+
+  /* ─── DECORATIVE RUNES ─── */
+  .side-runes {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 9px;
+    color: rgba(201,146,42,0.2);
+    letter-spacing: 4px;
+    writing-mode: vertical-rl;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .side-runes-left  { left: -22px; }
+  .side-runes-right { right: -22px; transform: translateY(-50%) rotate(180deg); }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    margin-top: 22px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-line {
+    font-size: 8px;
+    color: rgba(201,146,42,0.35);
+    letter-spacing: 0.4em;
+    margin-bottom: 6px;
+  }
+
+  .footer-credit {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(11px, 2.5vw, 13px);
+    color: var(--gold);
+    opacity: 0.75;
+    letter-spacing: 0.15em;
+    text-shadow: 0 0 12px rgba(201,146,42,0.3);
+  }
+
+  .footer-tagline {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: rgba(201,146,42,0.4);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── MAGIC PARTICLES ─── */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    animation: particleFloat linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes particleFloat {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.8; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* ─── RESULT MAGIC BURST ─── */
+  .magic-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .burst-particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    animation: burstAnim 0.7s ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes burstAnim {
+    0%   { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating particles -->
+<div class="particles" id="particles"></div>
+
+<div class="calc-wrapper">
+
+  <!-- Header crest -->
+  <div class="crest">
+    <div class="crest-title">✦ Arithmancy ✦</div>
+    <div class="crest-sub">~ Hogwarts School of Witchcraft & Wizardry ~</div>
+  </div>
+
+  <!-- Ornamental row -->
+  <div style="color:rgba(201,146,42,0.3);font-size:12px;letter-spacing:6px;margin:6px 0 8px;user-select:none">
+    ───── ✧ ✦ ✧ ─────
+  </div>
+
+  <!-- Main calculator -->
+  <div class="calculator" id="calculator">
+    <div class="calc-inner-corners"></div>
+
+    <!-- Display screen -->
+    <div class="display-shell">
+      <div class="display">
+        <div class="expression" id="expression">&nbsp;</div>
+        <div class="main-display" id="mainDisplay">0</div>
+      </div>
+    </div>
+
+    <!-- Rune divider -->
+    <div class="rune-divider">✦ ✧ ✦ ✧ ✦</div>
+
+    <!-- Button grid -->
+    <div class="btn-grid">
+
+      <!-- Row 1 -->
+      <button class="btn btn-clear" data-val="C" aria-label="Clear">
+        <div class="btn-inner">C</div>
+      </button>
+      <button class="btn btn-op" data-val="%" aria-label="Percent">
+        <div class="btn-inner">%</div>
+      </button>
+      <button class="btn btn-op" data-val="backspace" aria-label="Backspace">
+        <div class="btn-inner">⌫</div>
+      </button>
+      <button class="btn btn-op" data-val="÷" aria-label="Divide">
+        <div class="btn-inner">÷</div>
+      </button>
+
+      <!-- Row 2 -->
+      <button class="btn btn-num" data-val="7" aria-label="7"><div class="btn-inner">7</div></button>
+      <button class="btn btn-num" data-val="8" aria-label="8"><div class="btn-inner">8</div></button>
+      <button class="btn btn-num" data-val="9" aria-label="9"><div class="btn-inner">9</div></button>
+      <button class="btn btn-op"  data-val="×" aria-label="Multiply"><div class="btn-inner">×</div></button>
+
+      <!-- Row 3 -->
+      <button class="btn btn-num" data-val="4" aria-label="4"><div class="btn-inner">4</div></button>
+      <button class="btn btn-num" data-val="5" aria-label="5"><div class="btn-inner">5</div></button>
+      <button class="btn btn-num" data-val="6" aria-label="6"><div class="btn-inner">6</div></button>
+      <button class="btn btn-op"  data-val="−" aria-label="Subtract"><div class="btn-inner">−</div></button>
+
+      <!-- Row 4 -->
+      <button class="btn btn-num" data-val="1" aria-label="1"><div class="btn-inner">1</div></button>
+      <button class="btn btn-num" data-val="2" aria-label="2"><div class="btn-inner">2</div></button>
+      <button class="btn btn-num" data-val="3" aria-label="3"><div class="btn-inner">3</div></button>
+      <button class="btn btn-op"  data-val="+" aria-label="Add"><div class="btn-inner">+</div></button>
+
+      <!-- Row 5 -->
+      <button class="btn btn-num" data-val="00" aria-label="Double zero" style="font-size:13px"><div class="btn-inner">00</div></button>
+      <button class="btn btn-num" data-val="0"  aria-label="0"><div class="btn-inner">0</div></button>
+      <button class="btn btn-num" data-val="."  aria-label="Decimal"><div class="btn-inner">·</div></button>
+      <button class="btn btn-eq"  data-val="="  aria-label="Equals" style="grid-column:span 1;font-size:22px;"><div class="btn-inner">=</div></button>
+
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-line">✦ ─── ✦ ─── ✦</div>
+    <div class="footer-credit">Crafted by Kalyani Khalane</div>
+    <div class="footer-tagline">"Happiness can be found even in the darkest of times, if one only remembers to turn on the light."</div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+
+  /* ─── AUDIO ENGINE ─── */
+  let ctx;
+  function getCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playTap() {
+    try {
+      const ac = getCtx();
+      const t  = ac.currentTime;
+      // Parchment "tap" — short filtered noise burst + soft tone
+      const buf = ac.createBuffer(1, ac.sampleRate * 0.08, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
+      }
+      const noise = ac.createBufferSource();
+      noise.buffer = buf;
+      const bpf = ac.createBiquadFilter();
+      bpf.type = 'bandpass';
+      bpf.frequency.value = 900;
+      bpf.Q.value = 0.8;
+      const gainN = ac.createGain();
+      gainN.gain.setValueAtTime(0.18, t);
+      gainN.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      noise.connect(bpf); bpf.connect(gainN); gainN.connect(ac.destination);
+      noise.start(t); noise.stop(t + 0.08);
+
+      // Soft pitched click
+      const osc = ac.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, t);
+      osc.frequency.exponentialRampToValueAtTime(320, t + 0.06);
+      const gainO = ac.createGain();
+      gainO.gain.setValueAtTime(0.07, t);
+      gainO.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      osc.connect(gainO); gainO.connect(ac.destination);
+      osc.start(t); osc.stop(t + 0.07);
+    } catch(e) {}
+  }
+
+  function playResult() {
+    try {
+      const ac = getCtx();
+      const t  = ac.currentTime;
+      // Magical arpeggio chord — pentatonic sparkle
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        osc.type = i < 2 ? 'sine' : 'triangle';
+        osc.frequency.value = freq;
+        const gain = ac.createGain();
+        const startT = t + i * 0.055;
+        gain.gain.setValueAtTime(0, startT);
+        gain.gain.linearRampToValueAtTime(0.12 - i * 0.016, startT + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, startT + 0.55);
+        // Add shimmer
+        const vib = ac.createOscillator();
+        vib.frequency.value = 6;
+        const vibGain = ac.createGain();
+        vibGain.gain.value = 3;
+        vib.connect(vibGain); vibGain.connect(osc.frequency);
+        const reverb = ac.createConvolver();
+        osc.connect(gain); gain.connect(ac.destination);
+        osc.start(startT); osc.stop(startT + 0.65);
+        vib.start(startT); vib.stop(startT + 0.65);
+      });
+
+      // Subtle sparkle hiss
+      const buf = ac.createBuffer(1, ac.sampleRate * 0.3, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random()*2-1) * (1 - i/d.length);
+      const ns = ac.createBufferSource(); ns.buffer = buf;
+      const hpf = ac.createBiquadFilter(); hpf.type='highpass'; hpf.frequency.value=3500;
+      const ng = ac.createGain(); ng.gain.setValueAtTime(0.04, t); ng.gain.exponentialRampToValueAtTime(0.001, t+0.25);
+      ns.connect(hpf); hpf.connect(ng); ng.connect(ac.destination);
+      ns.start(t); ns.stop(t+0.3);
+    } catch(e) {}
+  }
+
+  function playError() {
+    try {
+      const ac = getCtx();
+      const t = ac.currentTime;
+      const osc = ac.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.exponentialRampToValueAtTime(100, t + 0.25);
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(0.1, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      const dist = ac.createWaveShaper();
+      const curve = new Float32Array(256);
+      for (let i=0;i<256;i++) { const x=i*2/256-1; curve[i]=x<0?-0.5:0.5; }
+      dist.curve = curve;
+      osc.connect(dist); dist.connect(gain); gain.connect(ac.destination);
+      osc.start(t); osc.stop(t+0.3);
+    } catch(e){}
+  }
+
+  /* ─── PARTICLES ENGINE ─── */
+  const particleColors = ['#c9922a','#e8c46a','#f5e6b0','#7aff9c','#ff9c6e'];
+  const container = document.getElementById('particles');
+
+  function spawnParticle() {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const color = particleColors[Math.floor(Math.random() * particleColors.length)];
+    const x = Math.random() * 100;
+    const dur = 6 + Math.random() * 10;
+    const size = 1 + Math.random() * 3;
+    p.style.cssText = `left:${x}%;background:${color};width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${Math.random()*dur}s;box-shadow:0 0 ${size*2}px ${color}`;
+    container.appendChild(p);
+    setTimeout(() => p.remove(), (dur + 3) * 1000);
+  }
+
+  for (let i = 0; i < 18; i++) setTimeout(spawnParticle, i * 400);
+  setInterval(spawnParticle, 1200);
+
+  /* ─── MAGIC BURST ─── */
+  function magicBurst(x, y) {
+    const colors = ['#c9922a','#e8c46a','#7aff9c','#ffffff','#f5e6b0','#ffcc55'];
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('div');
+      el.className = 'burst-particle';
+      const angle = (i / 16) * Math.PI * 2;
+      const dist  = 40 + Math.random() * 60;
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      el.style.cssText = `left:${x}px;top:${y}px;background:${color};--tx:${tx}px;--ty:${ty}px;width:${2+Math.random()*4}px;height:${2+Math.random()*4}px;box-shadow:0 0 4px ${color};animation-delay:${Math.random()*0.1}s`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 800);
+    }
+  }
+
+  /* ─── RIPPLE ─── */
+  function createRipple(btn, e) {
+    const rect = btn.getBoundingClientRect();
+    const x = (e.clientX || rect.left + rect.width/2) - rect.left;
+    const y = (e.clientY || rect.top + rect.height/2) - rect.top;
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    r.style.left = x - 4 + 'px';
+    r.style.top  = y - 4 + 'px';
+    btn.appendChild(r);
+    setTimeout(() => r.remove(), 460);
+  }
+
+  /* ─── CALCULATOR STATE ─── */
+  let displayVal   = '0';
+  let expression   = '';
+  let firstNum     = null;
+  let operator     = null;
+  let waitingSecond = false;
+  let justCalcted  = false;
+
+  const mainEl = document.getElementById('mainDisplay');
+  const exprEl = document.getElementById('expression');
+
+  function updateDisplay(val, expr) {
+    // Format large / small numbers nicely
+    let display = val;
+    if (!isNaN(parseFloat(val)) && isFinite(val) && val !== '') {
+      const num = parseFloat(val);
+      if (Math.abs(num) >= 1e12 || (Math.abs(num) < 1e-6 && num !== 0)) {
+        display = num.toExponential(4);
+      } else {
+        display = val; // keep as-is for user typing
+      }
+    }
+    mainEl.textContent = display;
+    exprEl.innerHTML = expr || '&nbsp;';
+  }
+
+  function flashResult() {
+    mainEl.classList.remove('result-flash', 'error');
+    void mainEl.offsetWidth; // reflow
+    mainEl.classList.add('result-flash');
+    setTimeout(() => mainEl.classList.remove('result-flash'), 500);
+  }
+
+  function flashError() {
+    mainEl.classList.remove('result-flash','error');
+    void mainEl.offsetWidth;
+    mainEl.classList.add('error');
+  }
+
+  function processInput(val) {
+    if (val === 'C') {
+      displayVal = '0'; expression = '';
+      firstNum = null; operator = null;
+      waitingSecond = false; justCalcted = false;
+      mainEl.classList.remove('error','result-flash');
+      updateDisplay('0', '');
+      return;
+    }
+
+    if (val === 'backspace') {
+      if (justCalcted || mainEl.classList.contains('error')) { processInput('C'); return; }
+      displayVal = displayVal.length > 1 ? displayVal.slice(0, -1) : '0';
+      updateDisplay(displayVal, expression);
+      return;
+    }
+
+    if (val === '%') {
+      const num = parseFloat(displayVal);
+      if (!isNaN(num)) {
+        displayVal = String(num / 100);
+        updateDisplay(displayVal, expression);
+      }
+      return;
+    }
+
+    const ops = ['+', '−', '×', '÷'];
+
+    if (ops.includes(val)) {
+      if (mainEl.classList.contains('error')) return;
+      if (operator && !waitingSecond) {
+        // chain calculation
+        calculate(false);
+      }
+      firstNum  = parseFloat(displayVal);
+      operator  = val;
+      expression = displayVal + ' ' + val;
+      waitingSecond = true;
+      justCalcted   = false;
+      updateDisplay(displayVal, expression);
+      return;
+    }
+
+    if (val === '=') {
+      if (operator === null || waitingSecond) return;
+      const expr = expression + ' ' + displayVal;
+      calculate(true);
+      return;
+    }
+
+    // Number / decimal
+    if (justCalcted) {
+      displayVal = ''; expression = '';
+      firstNum = null; operator = null;
+      justCalcted = false;
+      mainEl.classList.remove('error','result-flash');
+    }
+
+    if (waitingSecond) {
+      displayVal = '';
+      waitingSecond = false;
+    }
+
+    if (val === '.') {
+      if (displayVal.includes('.')) return;
+      displayVal = (displayVal || '0') + '.';
+    } else if (val === '00') {
+      if (displayVal === '0') return;
+      displayVal = displayVal + '00';
+    } else {
+      displayVal = displayVal === '0' ? val : displayVal + val;
+    }
+
+    // Max 15 chars
+    if (displayVal.replace(/[.-]/g,'').length > 15) return;
+
+    updateDisplay(displayVal, expression);
+  }
+
+  function calculate(isFinal) {
+    if (firstNum === null || operator === null) return;
+    const second = parseFloat(displayVal);
+    let result;
+    switch (operator) {
+      case '+': result = firstNum + second; break;
+      case '−': result = firstNum - second; break;
+      case '×': result = firstNum * second; break;
+      case '÷':
+        if (second === 0) {
+          playError();
+          flashError();
+          mainEl.textContent = 'Nox! (÷0)';
+          expression = '';
+          firstNum = null; operator = null; waitingSecond = false; justCalcted = true;
+          return;
+        }
+        result = firstNum / second;
+        break;
+    }
+
+    // Avoid floating point ugliness
+    if (!Number.isInteger(result)) {
+      result = parseFloat(result.toPrecision(12));
+    }
+
+    const exprDisplay = expression + ' ' + displayVal + ' =';
+
+    if (isFinal) {
+      playResult();
+      flashResult();
+      // Magic burst at calculator center
+      const rect = document.getElementById('calculator').getBoundingClientRect();
+      magicBurst(rect.left + rect.width/2, rect.top + rect.height/2);
+      justCalcted = true;
+      operator = null; firstNum = null;
+      expression = exprDisplay;
+    } else {
+      firstNum = result;
+      expression = String(result) + ' ' + operator;
+    }
+
+    displayVal = String(result);
+    updateDisplay(displayVal, expression);
+  }
+
+  /* ─── BUTTON EVENTS ─── */
+  document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const val = btn.dataset.val;
+      createRipple(btn, e);
+      if (val !== '=') playTap();
+      processInput(val);
+    });
+  });
+
+  /* ─── KEYBOARD SUPPORT ─── */
+  const keyMap = {
+    '0':'0','1':'1','2':'2','3':'3','4':'4',
+    '5':'5','6':'6','7':'7','8':'8','9':'9',
+    '.':'.', ',':'.',
+    '+':'+', '-':'−', '*':'×', '/':'÷',
+    'Enter':'=', '=':'=',
+    'Backspace':'backspace', 'Delete':'C', 'Escape':'C',
+    '%':'%'
+  };
+
+  document.addEventListener('keydown', e => {
+    const mapped = keyMap[e.key];
+    if (!mapped) return;
+    e.preventDefault();
+
+    // Visually highlight the matching button
+    const btn = document.querySelector(`.btn[data-val="${mapped}"]`);
+    if (btn) {
+      btn.style.transform = 'scale(0.93) translateY(1px)';
+      setTimeout(() => btn.style.transform = '', 120);
+      createRipple(btn, {});
+    }
+
+    if (mapped !== '=') playTap();
+    processInput(mapped);
+  });
+
+  updateDisplay('0', '');
+
+})();
+</script>
+</body>
+</html>
